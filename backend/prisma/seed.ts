@@ -1,6 +1,9 @@
 /**
  * Начальные данные: магазины, категории, товары и баннеры из тестового каталога фронтенда.
  * Запуск: npm run db:seed. Повторный запуск обновляет те же записи (по id), новые из админки не трогает.
+ *
+ * Для боевого сервера — только три магазина, без тестовых категорий, товаров и баннеров:
+ *   SEED_ONLY_STORES=1 npm run db:seed
  */
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
@@ -27,6 +30,7 @@ async function main() {
     };
     await prisma.store.upsert({ where: { id: s.id }, create: { id: s.id, ...data }, update: data });
   }
+  if (process.env.SEED_ONLY_STORES === '1') return;
 
   const positions = new Map<string, number>();
   for (const c of CATEGORIES) {
