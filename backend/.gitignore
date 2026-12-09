@@ -1,7 +1,7 @@
 # секреты и локальные настройки
 .env
 # загруженные фото товаров, логотипы и баннеры
-uploads/
+/uploads/
 # клиент Prisma генерируется командой npm run db:generate
 src/generated/
 coverage/
