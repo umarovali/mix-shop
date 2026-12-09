@@ -5,17 +5,50 @@ import { enter, fadeUp, zoomIn } from '../utils/animations';
 import { Link as RouterLink, useParams } from 'react-router-dom';
 import ProductImage from '../components/ProductImage';
 import AddToCartButton from '../components/AddToCartButton';
-import { getCategory, getProduct } from '../data/products';
 import { IS_WHOLESALE } from '../config/mode';
 import { formatPrice, getMinQty, getPrice, isAvailableInMode } from '../utils/format';
 import NotFoundPage from './NotFoundPage';
+import { getCategory, getProduct, getStore } from '../store/catalog';
+import { absoluteUrl, clip, NOT_FOUND_META, pageTitle, usePageMeta } from '../utils/seo';
 
 export default function ProductPage() {
   const { storeId, productId } = useParams();
   const product = getProduct(productId);
   const [activeImage, setActiveImage] = useState(0);
+  const found = !!product && product.storeId === storeId && isAvailableInMode(product);
 
-  if (!product || product.storeId !== storeId || !isAvailableInMode(product)) return <NotFoundPage />;
+  usePageMeta(
+    found
+      ? {
+          title: pageTitle(
+            `${product.name} — купить в Оше${IS_WHOLESALE ? ' оптом' : ''} за ${formatPrice(getPrice(product) ?? 0)}`,
+          ),
+          description: clip(`${product.name}. ${product.description}`),
+          image: product.images[0],
+          // карточка товара для Google/Яндекс: цена, наличие, фото
+          jsonLd: {
+            '@context': 'https://schema.org',
+            '@type': 'Product',
+            name: product.name,
+            sku: product.sku,
+            description: product.description,
+            image: product.images.map(absoluteUrl),
+            category: getCategory(product.categoryId)?.name,
+            brand: { '@type': 'Brand', name: getStore(product.storeId)?.name ?? 'MixShop' },
+            offers: {
+              '@type': 'Offer',
+              url: absoluteUrl(window.location.pathname),
+              priceCurrency: 'KGS',
+              price: getPrice(product) ?? 0,
+              availability: `https://schema.org/${product.inStock ? 'InStock' : 'OutOfStock'}`,
+              seller: { '@type': 'Organization', name: 'MixShop' },
+            },
+          },
+        }
+      : NOT_FOUND_META,
+  );
+
+  if (!found) return <NotFoundPage />;
 
   const category = getCategory(product.categoryId);
   const price = getPrice(product) ?? 0;

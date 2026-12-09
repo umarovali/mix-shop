@@ -1,9 +1,8 @@
 import { Box, Typography } from '@mui/material';
 import { alpha, type SxProps, type Theme } from '@mui/material/styles';
-import { getCategory } from '../data/products';
-import { getStore } from '../data/stores';
 import { getCategoryIcon } from '../config/categoryIcons';
 import type { Product } from '../types';
+import { getCategory, getStore } from '../store/catalog';
 
 interface Props {
   src?: string;

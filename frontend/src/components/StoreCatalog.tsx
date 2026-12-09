@@ -12,7 +12,6 @@ import ActiveFilterChips from './ActiveFilterChips';
 import ProductGrid from './ProductGrid';
 import { CARD_SHADOW } from '../theme';
 import { HEADER_HEIGHT } from '../config/layout';
-import { CATEGORIES, PRODUCTS } from '../data/products';
 import { isAvailableInMode, plural } from '../utils/format';
 import {
   applyFilters,
@@ -23,6 +22,8 @@ import {
   type Filters,
 } from '../utils/filters';
 import type { Store } from '../types';
+import { getCategories, getProducts } from '../store/catalog';
+import { arrangeCatalog, newSeed, shuffle } from '../utils/shuffle';
 
 /** Высота прилипающей панели поиска на компьютере: отступ 12 + поле 46 + отступ 8. */
 const SEARCH_BAR_HEIGHT = 66;
@@ -79,13 +80,20 @@ export default function StoreCatalog({ store, variant }: Props) {
   const leadsToSearch = phone && !isSearch;
   const openSearch = (f: Filters) => navigate(`/store/${store.id}/search?${filtersToParams(f)}`);
 
-  const products = PRODUCTS.filter((p) => p.storeId === store.id && isAvailableInMode(p));
-  const categories = CATEGORIES.filter((c) => c.storeId === store.id && products.some((p) => p.categoryId === c.id));
+  // своё «зерно» на каждый заход: порядок товаров и кнопок категорий каждый раз новый, но пока смотришь — не прыгает
+  const [seed] = useState(newSeed);
+  const products = getProducts().filter((p) => p.storeId === store.id && isAvailableInMode(p));
+  const categories = shuffle(
+    getCategories().filter((c) => c.storeId === store.id && products.some((p) => p.categoryId === c.id)),
+    seed,
+  );
   const activeCount = countActiveFilters(filters);
   const query = filters.q.trim();
   // На странице поиска без запроса (телефон, планшет) показываем подсказки, а не весь каталог
   const showResults = !isSearch || desktop || query !== '' || activeCount > 0;
-  const list = showResults ? applyFilters(products, filters) : [];
+  const filtered = showResults ? applyFilters(products, filters) : [];
+  // «Рекомендуем»: вперемешку, новинки на первых местах; при сортировке по цене/названию — как выбрано
+  const list = filters.sort === 'default' ? arrangeCatalog(filtered, seed) : filtered;
   const activeCat = categories.find((c) => c.id === filters.cat);
   const resetFilters = () => update({ ...EMPTY_FILTERS, q: filters.q, cat: filters.cat, sort: filters.sort });
 

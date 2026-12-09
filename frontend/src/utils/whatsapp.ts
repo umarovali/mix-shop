@@ -1,8 +1,8 @@
-import { STORES } from '../data/stores';
 import { IS_WHOLESALE } from '../config/mode';
 import { WHATSAPP_NUMBER } from '../config/site';
 import { formatPrice, getPrice } from './format';
 import type { Product } from '../types';
+import { getStores } from '../store/catalog';
 
 export interface CartLine {
   product: Product;
@@ -23,7 +23,7 @@ export function cartTotal(lines: CartLine[]): number {
 export function buildOrderMessage(lines: CartLine[], customer: Customer): string {
   const out: string[] = [`Здравствуйте! Новый заказ — ${IS_WHOLESALE ? 'ОПТ' : 'РОЗНИЦА'}`, ''];
 
-  for (const store of STORES) {
+  for (const store of getStores()) {
     const storeLines = lines.filter((l) => l.product.storeId === store.id);
     if (!storeLines.length) continue;
     out.push(`*${store.name}*`);

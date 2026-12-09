@@ -4,7 +4,8 @@ import { getPrice } from './format';
 export type SortKey = 'default' | 'cheap' | 'expensive' | 'name';
 
 export const SORT_OPTIONS: { key: SortKey; label: string }[] = [
-  { key: 'default', label: 'По умолчанию' },
+  // вперемешку, новинки — среди первых (см. utils/shuffle.ts)
+  { key: 'default', label: 'Рекомендуем' },
   { key: 'cheap', label: 'Сначала дешевле' },
   { key: 'expensive', label: 'Сначала дороже' },
   { key: 'name', label: 'По названию' },

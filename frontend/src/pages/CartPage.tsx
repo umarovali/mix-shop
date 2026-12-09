@@ -25,8 +25,6 @@ import { CARD_SHADOW } from '../theme';
 import { enter } from '../utils/animations';
 import { HEADER_HEIGHT } from '../config/layout';
 import { useCartStore } from '../store/cart';
-import { getProduct } from '../data/products';
-import { STORES } from '../data/stores';
 import { IS_WHOLESALE } from '../config/mode';
 import {
   PHONE_PREFIX,
@@ -39,6 +37,8 @@ import {
   plural,
 } from '../utils/format';
 import { buildOrderMessage, cartTotal, whatsappUrl, type CartLine } from '../utils/whatsapp';
+import { getProduct, getStores } from '../store/catalog';
+import { pageTitle, usePageMeta } from '../utils/seo';
 
 const WHATSAPP_GRADIENT = 'linear-gradient(135deg, #2BD46A 0%, #1FAF54 55%, #168F44 100%)';
 
@@ -54,6 +54,7 @@ export default function CartPage() {
   const [comment, setComment] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [sentDialog, setSentDialog] = useState(false);
+  usePageMeta({ title: pageTitle('Корзина'), noindex: true });
 
   const lines: CartLine[] = items.flatMap((i) => {
     const product = getProduct(i.productId);
@@ -104,7 +105,7 @@ export default function CartPage() {
       >
         {/* Товары по магазинам */}
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          {STORES.map((store) => {
+          {getStores().map((store) => {
             const storeLines = lines.filter((l) => l.product.storeId === store.id);
             if (!storeLines.length) return null;
             return (

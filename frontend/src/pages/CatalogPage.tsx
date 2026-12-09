@@ -8,11 +8,12 @@ import Decor from '../components/Decor';
 import StoreSearchEntry from '../components/StoreSearchEntry';
 import { HEADER_HEIGHT } from '../config/layout';
 import { enter, stagger } from '../utils/animations';
-import { getStore } from '../data/stores';
-import { CATEGORIES, PRODUCTS } from '../data/products';
 import { formatPrice, getPrice, isAvailableInMode, plural } from '../utils/format';
 import { getCategoryIcon } from '../config/categoryIcons';
 import NotFoundPage from './NotFoundPage';
+import { getCategories, getProducts, getStore } from '../store/catalog';
+import { IS_WHOLESALE } from '../config/mode';
+import { NOT_FOUND_META, pageTitle, usePageMeta } from '../utils/seo';
 
 /** Все категории магазина: на телефоне — плитка 4 в ряд, на планшете и компьютере — горизонтальные карточки. */
 export default function CatalogPage() {
@@ -20,10 +21,21 @@ export default function CatalogPage() {
   const store = getStore(storeId);
   const theme = useTheme();
   const wide = useMediaQuery(theme.breakpoints.up('sm'));
+  usePageMeta(
+    store
+      ? {
+          title: pageTitle(`Каталог ${store.name}: все категории и цены — Ош`),
+          description: `Каталог ${store.name} в Оше: ${store.description.toLowerCase()}. Выберите категорию — ${
+            IS_WHOLESALE ? 'оптовые цены' : 'цены'
+          } указаны у каждого товара.`,
+          image: store.icon,
+        }
+      : NOT_FOUND_META,
+  );
   if (!store) return <NotFoundPage />;
 
-  const storeProducts = PRODUCTS.filter((p) => p.storeId === store.id && isAvailableInMode(p));
-  const categories = CATEGORIES.filter((c) => c.storeId === store.id)
+  const storeProducts = getProducts().filter((p) => p.storeId === store.id && isAvailableInMode(p));
+  const categories = getCategories().filter((c) => c.storeId === store.id)
     .map((c) => {
       const items = storeProducts.filter((p) => p.categoryId === c.id);
       return { ...c, count: items.length, minPrice: Math.min(...items.map((p) => getPrice(p) ?? 0)) };

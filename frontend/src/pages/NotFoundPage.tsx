@@ -1,7 +1,9 @@
 import { Button, Container, Typography } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
+import { NOT_FOUND_META, usePageMeta } from '../utils/seo';
 
 export default function NotFoundPage() {
+  usePageMeta(NOT_FOUND_META);
   return (
     <Container maxWidth="sm" sx={{ py: 10, textAlign: 'center' }}>
       <Typography component="h1" sx={{ fontWeight: 700, fontSize: 28, mb: 1 }}>

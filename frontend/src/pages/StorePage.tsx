@@ -1,14 +1,28 @@
 import { Box, Container, Typography } from '@mui/material';
 import { useParams } from 'react-router-dom';
 import StoreCatalog from '../components/StoreCatalog';
+import StoreBanners from '../components/StoreBanners';
 import LogoBadge from '../components/LogoBadge';
 import Decor from '../components/Decor';
 import { enter, zoomIn } from '../utils/animations';
-import { getStore } from '../data/stores';
 import NotFoundPage from './NotFoundPage';
+import { getStore } from '../store/catalog';
+import { IS_WHOLESALE } from '../config/mode';
+import { NOT_FOUND_META, pageTitle, usePageMeta } from '../utils/seo';
 
 export default function StorePage() {
   const store = getStore(useParams().storeId);
+  usePageMeta(
+    store
+      ? {
+          title: pageTitle(`${store.name} — ${store.tagline.toLowerCase()} в Оше${IS_WHOLESALE ? ' оптом' : ''}`),
+          description: `${store.name} в Оше: ${store.description.toLowerCase()}. ${
+            IS_WHOLESALE ? 'Оптовые цены' : 'Цены в сомах'
+          }, заказ в WhatsApp.`,
+          image: store.icon,
+        }
+      : NOT_FOUND_META,
+  );
   if (!store) return <NotFoundPage />;
 
   return (
@@ -32,6 +46,7 @@ export default function StorePage() {
         </Container>
       </Box>
 
+      <StoreBanners store={store} />
       <StoreCatalog store={store} variant="store" />
     </>
   );

@@ -1,5 +1,8 @@
 import type { Store } from '../types';
 
+// Сайт и админка эти данные больше не используют: всё приходит с сервера (backend/).
+// Файлы нужны только для начального заполнения базы: backend/prisma/seed.ts (npm run db:seed).
+
 export const STORES: Store[] = [
   {
     id: 'plus',

@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /cart
+Disallow: /api/
+Disallow: /*/search
+
+Sitemap: https://mix-shop.site/sitemap.xml

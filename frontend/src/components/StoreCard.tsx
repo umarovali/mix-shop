@@ -3,13 +3,13 @@ import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded';
 import { Link as RouterLink } from 'react-router-dom';
 import LogoBadge from './LogoBadge';
 import Decor from './Decor';
-import { PRODUCTS } from '../data/products';
 import { isAvailableInMode, plural } from '../utils/format';
 import type { Store } from '../types';
+import { getProducts } from '../store/catalog';
 
 /** Цветная карточка магазина: на телефоне — горизонтальная, на компьютере — вертикальная. */
 export default function StoreCard({ store }: { store: Store }) {
-  const count = PRODUCTS.filter((p) => p.storeId === store.id && isAvailableInMode(p)).length;
+  const count = getProducts().filter((p) => p.storeId === store.id && isAvailableInMode(p)).length;
 
   return (
     <Card

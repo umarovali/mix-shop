@@ -1,5 +1,6 @@
 import { Box, Card, CardActionArea, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
+import AutoAwesomeRounded from '@mui/icons-material/AutoAwesomeRounded';
 import { Link as RouterLink } from 'react-router-dom';
 import ProductImage from './ProductImage';
 import AddToCartButton from './AddToCartButton';
@@ -51,6 +52,23 @@ export default function ProductCard({ product, index = 0 }: Props) {
           <ProductImage src={product.images[0]} alt={product.name} product={product} />
           {!product.inStock && (
             <Box sx={{ ...pill, left: 8, bgcolor: 'rgba(22,22,29,.75)', color: '#FFFFFF' }}>Нет в наличии</Box>
+          )}
+          {product.isNew && (
+            <Box
+              sx={{
+                ...pill,
+                right: 8,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 0.4,
+                color: '#FFFFFF',
+                backgroundImage: 'linear-gradient(135deg, #FFB020 0%, #FF7A00 100%)',
+                boxShadow: '0 4px 10px rgba(255,122,0,.35)',
+              }}
+            >
+              <AutoAwesomeRounded sx={{ fontSize: 13 }} />
+              Новинка
+            </Box>
           )}
           {IS_WHOLESALE && product.inStock && (
             <Box

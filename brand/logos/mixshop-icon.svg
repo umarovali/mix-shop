@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+  <title>MixShop</title>
+  <defs>
+    <!-- левая часть красного кольца и тёмные кольца обрезаются по линии ножки M -->
+    <clipPath id="keep"><path d="M0 0H1000V500H266L206 1000H0Z"/></clipPath>
+    <clipPath id="cut"><path d="M347 0H1000V1000H224Z"/></clipPath>
+  </defs>
+  <g fill="none">
+    <path clip-path="url(#keep)" d="M354.6 899.4A425 425 0 1 1 885.2 320.4" stroke="#E3161D" stroke-width="34"/>
+    <path d="M165.7 693A386 386 0 1 1 840.8 318.8" stroke="#E3161D" stroke-width="12"/>
+    <g clip-path="url(#cut)">
+      <path d="M908.3 375.2A427 427 0 0 1 130.2 713.5" stroke="#231F20" stroke-width="38"/>
+      <path d="M872.8 400.1A386 386 0 0 1 165.7 693" stroke="#231F20" stroke-width="12"/>
+    </g>
+    <path d="M904 376H612Q560 376 560 428V438Q560 490 612 490H724Q776 490 776 542V552Q776 604 724 604H528" stroke="#231F20" stroke-width="64"/>
+  </g>
+  <path d="M226 832L158 690L195 392Q200 338 250 338L262 338Q292 338 306 366L372 498L438 366Q452 338 482 338L488 338Q520 338 521 380L528 635L452 635L446 478L402 590L352 590L270 470Z" fill="#E3161D"/>
+</svg>

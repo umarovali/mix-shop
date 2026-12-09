@@ -22,4 +22,6 @@ export const router = createBrowserRouter([
       { path: '*', element: <NotFoundPage /> },
     ],
   },
+  // админка — отдельный файл, грузится только при заходе на /admin
+  { path: '/admin/*', lazy: () => import('./admin/AdminApp') },
 ]);

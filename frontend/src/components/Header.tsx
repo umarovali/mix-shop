@@ -7,6 +7,7 @@ import { HEADER_HEIGHT } from '../config/layout';
 import { DEFAULT_COLORS } from '../theme';
 import { popOnce } from '../utils/animations';
 import { useCartCount } from '../store/cart';
+import BrandIcon, { BRAND_RED } from './BrandIcon';
 import type { Store } from '../types';
 
 /** Куда вести «Назад», если пользователь открыл страницу по прямой ссылке. */
@@ -16,7 +17,11 @@ function parentPath(pathname: string): string {
   return '/';
 }
 
-export default function Header({ store }: { store?: Store }) {
+interface Props {
+  store?: Store;
+}
+
+export default function Header({ store }: Props) {
   const location = useLocation();
   const navigate = useNavigate();
   const count = useCartCount();
@@ -29,7 +34,8 @@ export default function Header({ store }: { store?: Store }) {
 
   return (
     <AppBar
-      position="sticky"
+      // fixed: шапка всегда на экране при прокрутке; место под неё оставляет Layout
+      position="fixed"
       color="inherit"
       elevation={0}
       sx={{
@@ -70,20 +76,43 @@ export default function Header({ store }: { store?: Store }) {
               pl: isHome ? 1 : 0,
             }}
           >
-            <Box
-              component="img"
-              src={store ? store.icon : '/logos/mix-shop-plus.svg'}
-              alt=""
-              sx={{ width: 40, height: 40, objectFit: 'contain', flexShrink: 0 }}
-            />
-            <Box sx={{ minWidth: 0 }}>
-              <Typography noWrap sx={{ fontWeight: 700, lineHeight: 1.2 }}>
-                {store ? store.name : 'Mix Shop'}
-              </Typography>
-              <Typography noWrap variant="caption" sx={{ display: 'block', color: 'text.secondary' }}>
-                {store ? store.tagline : 'Дом · Спорт · Здоровье'}
-              </Typography>
-            </Box>
+            {store ? (
+              <>
+                <Box
+                  component="img"
+                  src={store.icon}
+                  alt=""
+                  sx={{ width: 40, height: 40, objectFit: 'contain', flexShrink: 0 }}
+                />
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography noWrap sx={{ fontWeight: 700, lineHeight: 1.2 }}>
+                    {store.name}
+                  </Typography>
+                  <Typography noWrap variant="caption" sx={{ display: 'block', color: 'text.secondary' }}>
+                    {store.tagline}
+                  </Typography>
+                </Box>
+              </>
+            ) : (
+              <>
+                {/* data-brand-target: сюда прилетает иконка из заставки */}
+                <BrandIcon size={{ xs: 40, sm: 44 }} data-brand-target="" />
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography
+                    noWrap
+                    sx={{ fontWeight: 800, fontSize: { xs: 19, sm: 21 }, lineHeight: 1.05, color: BRAND_RED, letterSpacing: '.01em' }}
+                  >
+                    MIXSHOP
+                  </Typography>
+                  <Typography
+                    noWrap
+                    sx={{ display: 'block', fontSize: 10, fontWeight: 600, letterSpacing: '.24em', color: 'text.secondary', mt: 0.25 }}
+                  >
+                    ИНТЕРНЕТ МАГАЗИН
+                  </Typography>
+                </Box>
+              </>
+            )}
           </Box>
 
           {IS_WHOLESALE && (

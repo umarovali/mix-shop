@@ -1,31 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" width="640" height="640">
-  <title>Mix Shop Plus — магазин для дома</title>
-  <!-- фон-круг -->
-  <circle cx="320" cy="320" r="288" fill="#2B2B2B"/>
-
-  <!-- белая черта над M -->
-  <rect x="108" y="184" width="96" height="8" fill="#FFFFFF"/>
-
-  <!-- красная M -->
-  <polygon fill="#F0262C" points="
-    108,207 162,207 214,328 266,207 314,207
-    314,412 274,412 274,300 228,402 200,402
-    168,316 168,557 108,557"/>
-
-  <!-- S: тёмная обводка (разрез с M), затем белая буква -->
-  <g fill="none" stroke-linecap="butt" stroke-linejoin="round">
-    <path stroke="#2B2B2B" stroke-width="70"
-      d="M462 262 C443 245 420 242 396 242 C358 242 328 258 328 281 C328 306 358 312 396 317 C434 322 464 330 464 355 C464 380 434 392 396 392 C368 392 343 385 326 368"/>
-    <path stroke="#FFFFFF" stroke-width="50"
-      d="M462 262 C443 245 420 242 396 242 C358 242 328 258 328 281 C328 306 358 312 396 317 C434 322 464 330 464 355 C464 380 434 392 396 392 C368 392 343 385 326 368"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="50 50 900 900">
+  <title>MixShop</title>
+  <defs>
+    <!-- левая часть красного кольца и тёмные кольца обрезаются по линии ножки M -->
+    <clipPath id="keep"><path d="M0 0H1000V500H266L206 1000H0Z"/></clipPath>
+    <clipPath id="cut"><path d="M347 0H1000V1000H224Z"/></clipPath>
+  </defs>
+  <g fill="none">
+    <path clip-path="url(#keep)" d="M354.6 899.4A425 425 0 1 1 885.2 320.4" stroke="#E3161D" stroke-width="34"/>
+    <path d="M165.7 693A386 386 0 1 1 840.8 318.8" stroke="#E3161D" stroke-width="12"/>
+    <g clip-path="url(#cut)">
+      <path d="M908.3 375.2A427 427 0 0 1 130.2 713.5" stroke="#231F20" stroke-width="38"/>
+      <path d="M872.8 400.1A386 386 0 0 1 165.7 693" stroke="#231F20" stroke-width="12"/>
+    </g>
+    <path d="M904 376H612Q560 376 560 428V438Q560 490 612 490H724Q776 490 776 542V552Q776 604 724 604H528" stroke="#231F20" stroke-width="64"/>
   </g>
-
-  <!-- красная полоса справа -->
-  <rect x="500" y="364" width="116" height="50" fill="#F0262C"/>
-
-  <!-- надписи -->
-  <text x="324" y="470" text-anchor="middle" fill="#FFFFFF"
-    font-family="Montserrat, 'Segoe UI', Arial, sans-serif" font-weight="700" font-size="38">MIX SHOP PLUS</text>
-  <text x="318" y="502" text-anchor="middle" fill="#FFFFFF"
-    font-family="Montserrat, 'Segoe UI', Arial, sans-serif" font-weight="500" font-size="15" letter-spacing="7">МАГАЗИН ДЛЯ ДОМА</text>
+  <path d="M226 832L158 690L195 392Q200 338 250 338L262 338Q292 338 306 366L372 498L438 366Q452 338 482 338L488 338Q520 338 521 380L528 635L452 635L446 478L402 590L352 590L270 470Z" fill="#E3161D"/>
 </svg>

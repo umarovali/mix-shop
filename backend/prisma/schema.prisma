@@ -1,0 +1,102 @@
+// Mix Shop: три магазина, категории, товары, баннеры и один суперадмин.
+// Заказов в базе нет: покупатель отправляет заказ сообщением в WhatsApp.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Суперадмин. Вход по номеру телефона и паролю.
+model Admin {
+  id           Int      @id @default(autoincrement())
+  /// только цифры с кодом страны: 996559034034
+  phone        String   @unique
+  passwordHash String
+  /// токены, выданные раньше этого момента, больше не действуют (смена или сброс пароля)
+  passwordChangedAt DateTime @default(now()) @db.Timestamptz(3)
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+}
+
+/// Магазин: plus, sport, med. Набор магазинов фиксированный, меняются только тексты и логотипы.
+model Store {
+  id          String @id
+  name        String
+  tagline     String
+  description String
+  /// полный логотип с надписью
+  logo        String
+  /// значок без надписи — шапка и карточки
+  icon        String
+  /// фирменные цвета { primary, secondary, soft, gradient, hero }
+  colors      Json
+  position    Int    @default(0)
+
+  categories Category[]
+  products   Product[]
+  banners    Banner[]
+}
+
+model Category {
+  id       String  @id @default(cuid())
+  storeId  String
+  store    Store   @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name     String
+  /// ключ иконки из frontend/src/config/categoryIcons.ts
+  icon     String?
+  /// порядок внутри магазина
+  position Int     @default(0)
+
+  products Product[]
+
+  @@index([storeId, position])
+}
+
+model Product {
+  id              String   @id @default(cuid())
+  storeId         String
+  store           Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  categoryId      String
+  /// категорию с товарами удалить нельзя
+  category        Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  name            String
+  sku             String   @unique
+  /// адреса фото, первое — главное
+  images          String[]
+  description     String   @default("")
+  /// [{ label, value }]
+  specs           Json     @default("[]")
+  /// цены в сомах, целые; обе обязательны
+  retailPrice     Int
+  wholesalePrice  Int
+  wholesaleMinQty Int      @default(1)
+  inStock         Boolean  @default(true)
+  /// новинка: метка «Новинка» на сайте и место среди первых товаров каталога
+  isNew           Boolean  @default(false)
+  createdAt       DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([storeId, categoryId])
+}
+
+/// Рекламный баннер — показывается только на странице своего магазина.
+model Banner {
+  id        String   @id @default(cuid())
+  storeId   String
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  image     String
+  /// крупный текст на баннере: «Скидки до 15%»; пусто — только картинка
+  title     String   @default("")
+  /// строка под заголовком: «На все беговые дорожки до конца месяца»
+  subtitle  String   @default("")
+  link      String   @default("")
+  active    Boolean  @default(true)
+  position  Int      @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([storeId, position])
+}

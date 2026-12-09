@@ -1,0 +1,10 @@
+# секреты и локальные настройки
+.env
+# загруженные фото товаров, логотипы и баннеры
+uploads/
+# клиент Prisma генерируется командой npm run db:generate
+src/generated/
+coverage/
+
+# служебный файл сборки TypeScript
+*.tsbuildinfo

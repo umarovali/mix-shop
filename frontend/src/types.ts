@@ -57,4 +57,21 @@ export interface Product {
   /** минимальная партия для опта */
   wholesaleMinQty?: number;
   inStock: boolean;
+  /** новинка: метка на карточке и место среди первых товаров каталога */
+  isNew?: boolean;
+}
+
+/** Рекламный баннер — листается вверху страницы своего магазина (на главной не показывается). */
+export interface Banner {
+  id: string;
+  storeId: StoreId;
+  image: string;
+  /** крупный текст на баннере («Скидки до 15%»); пусто — только картинка */
+  title: string;
+  /** строка под заголовком */
+  subtitle: string;
+  /** куда ведёт нажатие, например /store/med/catalog; пусто — баннер без ссылки */
+  link: string;
+  /** false — скрыт с сайта, но остаётся в админке */
+  active: boolean;
 }
