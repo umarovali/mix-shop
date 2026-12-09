@@ -22,6 +22,23 @@ NGINX_CONF=/etc/nginx/conf.d/mix-shop.conf
 SERVER_NAMES="mix-shop.site www.mix-shop.site opt.mix-shop.site"
 ADMIN_PHONE="+996 559 03 40 34"
 
+# медленная или нестабильная сеть до registry.npmjs.org: больше попыток и дольше ждать ответа
+export npm_config_fetch_retries=6
+export npm_config_fetch_retry_mintimeout=20000
+export npm_config_fetch_retry_maxtimeout=180000
+export npm_config_fetch_timeout=900000
+export npm_config_maxsockets=8
+
+# npm ci с повтором: при обрыве сети пробуем ещё раз, уже скачанное берётся из кэша
+npm_ci() {
+  for attempt in 1 2 3; do
+    npm ci --no-audit --no-fund --prefer-offline && return 0
+    echo "npm: сеть подвела (попытка $attempt из 3), повторяю через 15 секунд…"
+    sleep 15
+  done
+  fail "не удалось скачать пакеты npm — проверьте связь: curl -I https://registry.npmjs.org/"
+}
+
 step() { printf '\n\033[1;31m==> %s\033[0m\n' "$*"; }
 fail() { printf '\n\033[1;41m ОШИБКА \033[0m %s\n' "$*"; exit 1; }
 pg() { runuser -u postgres -- psql -v ON_ERROR_STOP=1 -At "$@"; }
@@ -75,7 +92,7 @@ ln -sf "$DATA_DIR/backend.env" "$APP_DIR/backend/.env"
 # ---------------------------------------------------------------------------
 step "3/7 Сервер (backend): установка, миграции, сборка"
 cd "$APP_DIR/backend"
-npm ci --no-audit --no-fund
+npm_ci
 npx prisma migrate deploy
 npm run build
 if [ ! -f "$DATA_DIR/.stores-seeded" ]; then
@@ -87,7 +104,7 @@ fi
 # ---------------------------------------------------------------------------
 step "4/7 Сайт (frontend): сборка"
 cd "$APP_DIR/frontend"
-npm ci --no-audit --no-fund
+npm_ci
 if ! npm run build; then
   echo "Повторная установка пакетов и сборка…"
   rm -rf node_modules
