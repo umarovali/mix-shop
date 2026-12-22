@@ -27,16 +27,42 @@ export npm_config_fetch_retries=6
 export npm_config_fetch_retry_mintimeout=20000
 export npm_config_fetch_retry_maxtimeout=180000
 export npm_config_fetch_timeout=900000
-export npm_config_maxsockets=8
+# памяти на сервере мало (другие проекты рядом): меньше одновременных загрузок и предел памяти для npm
+export npm_config_maxsockets=${NPM_SOCKETS:-3}
+NPM_HEAP_MB=${NPM_HEAP_MB:-320}
 
-# npm ci с повтором: при обрыве сети пробуем ещё раз, уже скачанное берётся из кэша
+# npm ci только если пакеты изменились: отметка с хешем package-lock.json лежит в node_modules.
+# Если система убила npm из-за нехватки памяти (код 137) — на время установки останавливаем
+# только свой сервер MixShop (шаг 5 запустит его снова) и пробуем экономнее.
 npm_ci() {
+  local stamp=node_modules/.mixshop-lock-hash hash rc
+  hash=$(sha256sum package-lock.json | cut -d' ' -f1)
+  if [ -f "$stamp" ] && [ "$(cat "$stamp")" = "$hash" ]; then
+    echo "Пакеты не менялись — установка не нужна"
+    return 0
+  fi
   for attempt in 1 2 3; do
-    npm ci --no-audit --no-fund --prefer-offline && return 0
-    echo "npm: сеть подвела (попытка $attempt из 3), повторяю через 15 секунд…"
+    rc=0
+    NODE_OPTIONS="--max-old-space-size=$NPM_HEAP_MB" npm ci --no-audit --no-fund --prefer-offline || rc=$?
+    if [ "$rc" -eq 0 ]; then
+      echo "$hash" > "$stamp"
+      return 0
+    fi
+    if [ "$rc" -eq 137 ]; then
+      echo "npm: не хватило оперативной памяти (попытка $attempt из 3)"
+      free -m | sed -n 2p
+      if pm2 describe "$PM2_NAME" 2>/dev/null | grep -q online; then
+        echo "Останавливаю на время установки свой сервер $PM2_NAME, чтобы освободить память (сайт недоступен пару минут)"
+        pm2 stop "$PM2_NAME" >/dev/null
+      fi
+      export npm_config_maxsockets=1
+    else
+      echo "npm: ошибка (код $rc, попытка $attempt из 3) — часто это обрыв сети"
+    fi
+    echo "Повторяю через 15 секунд…"
     sleep 15
   done
-  fail "не удалось скачать пакеты npm — проверьте связь: curl -I https://registry.npmjs.org/"
+  fail "не удалось установить пакеты npm. Память: $(free -m | awk 'NR==2{print $7}') МБ свободно. Сеть: curl -I https://registry.npmjs.org/"
 }
 
 step() { printf '\n\033[1;31m==> %s\033[0m\n' "$*"; }
@@ -116,7 +142,8 @@ fi
 step "5/7 Запуск через PM2 ($PM2_NAME, порт $PORT)"
 cd "$APP_DIR/backend"
 if pm2 describe "$PM2_NAME" >/dev/null 2>&1; then
-  pm2 reload "$PM2_NAME" --update-env
+  # restart, а не reload: процесс мог быть остановлен ради памяти при установке пакетов
+  pm2 restart "$PM2_NAME" --update-env
 else
   pm2 start dist/main.js --name "$PM2_NAME" --cwd "$APP_DIR/backend" --time
 fi
