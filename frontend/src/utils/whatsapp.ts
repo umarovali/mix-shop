@@ -5,8 +5,12 @@ import type { Product } from '../types';
 import { getStores } from '../store/catalog';
 
 export interface CartLine {
+  /** ключ строки корзины */
+  id: string;
   product: Product;
   qty: number;
+  /** комментарий покупателя к товару */
+  note?: string;
 }
 
 export interface Customer {
@@ -33,6 +37,8 @@ export function buildOrderMessage(lines: CartLine[], customer: Customer): string
         `${i + 1}. ${l.product.name} (арт. ${l.product.sku})`,
         `   ${l.qty} шт. × ${formatPrice(price)} = ${formatPrice(price * l.qty)}`,
       );
+      const note = l.note?.trim();
+      if (note) out.push(`   Комментарий: ${note}`);
     });
     out.push('');
   }

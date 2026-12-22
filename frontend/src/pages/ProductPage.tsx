@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Box, Chip, Container, Paper, Typography } from '@mui/material';
+import { Box, Chip, Container, Paper, TextField, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { enter, fadeUp, zoomIn } from '../utils/animations';
 import { Link as RouterLink, useParams } from 'react-router-dom';
@@ -9,12 +9,18 @@ import { IS_WHOLESALE } from '../config/mode';
 import { formatPrice, getMinQty, getPrice, isAvailableInMode } from '../utils/format';
 import NotFoundPage from './NotFoundPage';
 import { getCategory, getProduct, getStore } from '../store/catalog';
+import { useProductLines } from '../store/cart';
 import { absoluteUrl, clip, NOT_FOUND_META, pageTitle, usePageMeta } from '../utils/seo';
 
 export default function ProductPage() {
   const { storeId, productId } = useParams();
   const product = getProduct(productId);
   const [activeImage, setActiveImage] = useState(0);
+  // комментарий к товару; при переходе на другой товар поле пустое
+  const [noteState, setNoteState] = useState({ productId, text: '' });
+  const note = noteState.productId === productId ? noteState.text : '';
+  const setNote = (text: string) => setNoteState({ productId, text });
+  const inCart = useProductLines(productId ?? '');
   const found = !!product && product.storeId === storeId && isAvailableInMode(product);
 
   usePageMeta(
@@ -146,6 +152,42 @@ export default function ProductPage() {
               </Typography>
             </Box>
 
+            {/* Комментарий: товар с другим комментарием ложится в корзину отдельной строкой */}
+            {product.inStock && (
+              <Box sx={{ mt: 2.5 }}>
+                <TextField
+                  fullWidth
+                  multiline
+                  maxRows={3}
+                  label="Комментарий к товару"
+                  placeholder="Например: вес 16 кг, синий цвет, размер L"
+                  helperText="Укажите вес, цвет или размер — менеджер увидит это в заказе"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  slotProps={{ htmlInput: { maxLength: 200 } }}
+                  sx={{ '& .MuiInputBase-root': { borderRadius: '14px' } }}
+                />
+                {inCart.length > 0 && (
+                  <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 0.75, mt: 1 }}>
+                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                      В корзине:
+                    </Typography>
+                    {inCart.map((l) => (
+                      <Chip
+                        key={l.id}
+                        size="small"
+                        color="primary"
+                        variant="outlined"
+                        label={`${l.note.trim() || 'без комментария'} — ${l.qty} шт.`}
+                        onClick={() => setNote(l.note.trim())}
+                        sx={{ maxWidth: '100%' }}
+                      />
+                    ))}
+                  </Box>
+                )}
+              </Box>
+            )}
+
             {/* Цена и кнопка — на компьютере здесь, на телефоне внизу экрана */}
             <Paper
               elevation={0}
@@ -162,7 +204,7 @@ export default function ProductPage() {
             >
               <Box sx={{ flex: 1 }}>{priceBlock}</Box>
               <Box sx={{ width: 220 }}>
-                <AddToCartButton product={product} size="large" fullWidth />
+                <AddToCartButton product={product} note={note} size="large" fullWidth />
               </Box>
             </Paper>
             <Box sx={{ display: { xs: 'block', md: 'none' }, mt: 2 }}>{priceBlock}</Box>
@@ -237,7 +279,7 @@ export default function ProductPage() {
           )}
         </Box>
         <Box sx={{ width: 170, flexShrink: 0 }}>
-          <AddToCartButton product={product} fullWidth />
+          <AddToCartButton product={product} note={note} fullWidth />
         </Box>
       </Paper>
     </>

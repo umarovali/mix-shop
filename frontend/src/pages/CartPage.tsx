@@ -47,6 +47,7 @@ export default function CartPage() {
   const items = useCartStore((s) => s.items);
   const setQty = useCartStore((s) => s.setQty);
   const remove = useCartStore((s) => s.remove);
+  const setNote = useCartStore((s) => s.setNote);
   const clear = useCartStore((s) => s.clear);
 
   const [name, setName] = useState('');
@@ -58,7 +59,7 @@ export default function CartPage() {
 
   const lines: CartLine[] = items.flatMap((i) => {
     const product = getProduct(i.productId);
-    return product && isAvailableInMode(product) ? [{ product, qty: i.qty }] : [];
+    return product && isAvailableInMode(product) ? [{ id: i.id, product, qty: i.qty, note: i.note }] : [];
   });
 
   const nameError = name.trim().length < 2;
@@ -131,7 +132,7 @@ export default function CartPage() {
                 {storeLines.map((l, idx) => {
                   const price = getPrice(l.product) ?? 0;
                   return (
-                    <Box key={l.product.id}>
+                    <Box key={l.id}>
                       {idx > 0 && <Divider />}
                       <Box sx={{ display: 'flex', gap: 1.5, p: 2 }}>
                         <Box
@@ -160,7 +161,7 @@ export default function CartPage() {
                             <IconButton
                               size="small"
                               aria-label="Удалить"
-                              onClick={() => remove(l.product.id)}
+                              onClick={() => remove(l.id)}
                               sx={{ mt: -0.5, mr: -0.5 }}
                             >
                               <CloseRounded fontSize="small" />
@@ -184,10 +185,21 @@ export default function CartPage() {
                               size="small"
                               value={l.qty}
                               min={getMinQty(l.product)}
-                              onChange={(v) => setQty(l.product.id, v)}
+                              onChange={(v) => setQty(l.id, v)}
                             />
                             <Typography sx={{ fontWeight: 700 }}>{formatPrice(price * l.qty)}</Typography>
                           </Box>
+                          <TextField
+                            size="small"
+                            fullWidth
+                            multiline
+                            maxRows={3}
+                            placeholder="Комментарий к товару: вес, цвет, размер…"
+                            value={l.note ?? ''}
+                            onChange={(e) => setNote(l.id, e.target.value)}
+                            slotProps={{ htmlInput: { maxLength: 200, 'aria-label': `Комментарий к товару ${l.product.name}` } }}
+                            sx={{ mt: 1.25, '& .MuiInputBase-root': { fontSize: 14, borderRadius: '12px' } }}
+                          />
                         </Box>
                       </Box>
                     </Box>
@@ -245,7 +257,7 @@ export default function CartPage() {
               }}
             />
             <TextField
-              label="Комментарий (необязательно)"
+              label="Комментарий к заказу (необязательно)"
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               multiline

@@ -1,19 +1,21 @@
 import { Button } from '@mui/material';
 import AddShoppingCartRounded from '@mui/icons-material/AddShoppingCartRounded';
 import QuantityControl from './QuantityControl';
-import { useCartQty, useCartStore } from '../store/cart';
+import { useCartLine, useCartStore } from '../store/cart';
 import { getMinQty } from '../utils/format';
 import type { Product } from '../types';
 
 interface Props {
   product: Product;
+  /** комментарий покупателя: товар с другим комментарием — отдельная строка корзины */
+  note?: string;
   size?: 'small' | 'medium' | 'large';
   fullWidth?: boolean;
 }
 
-/** «В корзину» → после добавления превращается в счётчик количества. */
-export default function AddToCartButton({ product, size = 'medium', fullWidth }: Props) {
-  const qty = useCartQty(product.id);
+/** «В корзину» → после добавления превращается в счётчик количества этой строки корзины. */
+export default function AddToCartButton({ product, note = '', size = 'medium', fullWidth }: Props) {
+  const line = useCartLine(product.id, note);
   const add = useCartStore((s) => s.add);
   const setQty = useCartStore((s) => s.setQty);
   const min = getMinQty(product);
@@ -26,12 +28,12 @@ export default function AddToCartButton({ product, size = 'medium', fullWidth }:
     );
   }
 
-  if (qty > 0) {
+  if (line) {
     return (
       <QuantityControl
-        value={qty}
+        value={line.qty}
         min={min}
-        onChange={(v) => setQty(product.id, v)}
+        onChange={(v) => setQty(line.id, v)}
         size={size}
         fullWidth={fullWidth}
       />
@@ -44,7 +46,7 @@ export default function AddToCartButton({ product, size = 'medium', fullWidth }:
       size={size}
       fullWidth={fullWidth}
       startIcon={<AddShoppingCartRounded />}
-      onClick={() => add(product.id, min)}
+      onClick={() => add(product.id, min, note)}
     >
       В корзину
     </Button>
